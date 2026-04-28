@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Account Creator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to TikTok Account Creator</h1>
+        
+        <!-- Country Selection -->
+        <label for="country">Select your country:</label>
+        <select id="country" onchange="showCountryServices()">
+            <option value="UK">UK</option>
+            <option value="USA">USA</option>
+            <option value="Germany">Germany</option>
+            <option value="Pakistan">Pakistan</option>
+        </select>
+
+        <!-- Country-Specific Services -->
+        <div id="services"></div>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form">
+            <h2>TikTok Sign-Up</h2>
+            <label for="email">Email:</label>
+            <input type="email" id="email" placeholder="Enter your email" required><br><br>
+
+            <label for="verification-code">Verification Code:</label>
+            <input type="text" id="verification-code" placeholder="Enter code sent to your email" required><br><br>
+
+            <label for="password">Create a Password:</label>
+            <input type="password" id="password" placeholder="Create your password" required><br><br>
+
+            <button type="submit">Submit</button>
+        </form>
+
+        <!-- Reward Section -->
+        <div id="reward-section" style="display:none;">
+            <h3>Congratulations! You've completed the process!</h3>
+            <p>Now, claim your Rs 500 reward via JazzCash or EasyPaisa.</p>
+            <label for="phone-number">Enter Your Phone Number:</label>
+            <input type="text" id="phone-number" placeholder="Enter your phone number" required><br><br>
+            <button onclick="processReward()">Claim Reward</button>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+.container {
+    width: 80%;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: white;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    text-align: center;
+}
+
+h1, h2 {
+    color: #333;
+}
+
+select, input, button {
+    padding: 10px;
+    margin-top: 10px;
+    width: 80%;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background-color: #28a745;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #218838;
+}// Function to show country-specific services
+function showCountryServices() {
+    var country = document.getElementById("country").value;
+    var servicesDiv = document.getElementById("services");
+
+    if (country === "UK") {
+        servicesDiv.innerHTML = "<p>UK-based services will be shown here.</p>";
+    } else if (country === "USA") {
+        servicesDiv.innerHTML = "<p>USA-based services will be shown here.</p>";
+    } else if (country === "Germany") {
+        servicesDiv.innerHTML = "<p>Germany-based services will be shown here.</p>";
+    } else if (country === "Pakistan") {
+        servicesDiv.innerHTML = "<p>Pakistan-based services will be shown here.</p>";
+    }
+}
+
+// Function to simulate sending an email verification code
+function sendVerificationCode() {
+    // Here, you'd integrate with an email service like SendGrid or Mailgun to send the code
+    alert("Verification code sent to your email!");
+}
+
+// Function to handle the form submission and show the reward section
+document.getElementById('signup-form').addEventListener('submit', function(event) {
+    event.preventDefault();
+    
+    // Simulate sending the verification code
+    sendVerificationCode();
+
+    // After the form is submitted and code is verified, show the reward section
+    document.getElementById('reward-section').style.display = 'block';
+});
+
+// Function to process the reward
+function processReward() {
+    var phoneNumber = document.getElementById('phone-number').value;
+    if (phoneNumber) {
+        alert("Your reward of Rs 500 has been sent to " + phoneNumber + "!");
+    } else {
+        alert("Please enter a valid phone number.");
+    }
+}from flask import Flask, render_template, request, jsonify
+from flask_mail import Mail, Message
+import random
+import os
+
+app = Flask(__name__)
+
+# Flask-Mail Config
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'  # Using Gmail as SMTP server
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = os.environ.get('GMAIL_USER')  # Set your Gmail address
+app.config['MAIL_PASSWORD'] = os.environ.get('GMAIL_PASSWORD')  # Set your Gmail password
+mail = Mail(app)
+
+# Simulating the verification code
+verification_code = None
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/send_verification_code', methods=['POST'])
+def send_verification_code():
+    global verification_code
+    email = request.json['email']
+    
+    # Generate a random 6-digit verification code
+    verification_code = random.randint(100000, 999999)
+    
+    # Send the code to the email address
+    msg = Message("TikTok Verification Code", recipients=[email])
+    msg.body = f"Your verification code is: {verification_code}"
+    
+    try:
+        mail.send(msg)
+        return jsonify({"message": "Verification code sent!"}), 200
+    except Exception as e:
+        return jsonify({"message": str(e)}), 500
+
+if __name__ == '__main__':
+    app.run(debug=True)
